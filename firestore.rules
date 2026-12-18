@@ -15,5 +15,19 @@ service cloud.firestore {
         && request.resource.data.ms <= 7200000;
       allow update, delete: if false;
     }
+    // Ashland Aura Farming leaderboard (~/Documents/GitHub/ashland-aura-farming): /aura/main/top/{id} = { initials: "ABC", secs: 1234 }
+    // the blocked list is the same one as BLOCKED in that game's js/aura-main.js
+    match /aura/main/top/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['initials', 'secs'])
+        && request.resource.data.keys().hasAll(['initials', 'secs'])
+        && request.resource.data.initials is string
+        && request.resource.data.initials.matches('^[A-Z]{3}$')
+        && !(request.resource.data.initials in ['ASS', 'AZZ', 'ASZ', 'FUK', 'FUC', 'FCK', 'FUQ', 'FUX', 'FKU', 'FUU', 'FAG', 'FAP', 'SEX', 'SXY', 'XXX', 'KKK', 'CUM', 'KUM', 'JIZ', 'TIT', 'TTS', 'NIG', 'NGR', 'NGA', 'DIK', 'DIC', 'DCK', 'DIX', 'COK', 'COC', 'KOK', 'PUS', 'VAG', 'PNS', 'PEN', 'BUT', 'BUM', 'POO', 'PEE', 'PIS', 'PSS', 'SUK', 'SUC', 'SUX', 'NAZ', 'KYS', 'DIE', 'KIL', 'STD', 'WTF', 'FML', 'FFS', 'POS', 'SOB', 'HOE', 'HOR', 'THC', 'LSD', 'DAM', 'DMN', 'HEL', 'CRP', 'BCH', 'SHT', 'SHI', 'TWT', 'CNT', 'CUN', 'PRN', 'WNK', 'SLT', 'BJS', 'DTF', 'GAY', 'LEZ', 'HOM', 'JEW', 'FAT', 'UGY', 'DUM', 'IDI', 'LSR'])
+        && request.resource.data.secs is int
+        && request.resource.data.secs >= 60
+        && request.resource.data.secs <= 360000;
+      allow update, delete: if false;
+    }
   }
 }
